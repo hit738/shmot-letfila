@@ -15,9 +15,9 @@ h1{text-align:center;font-size:32px;margin:10px 0 4px;color:#7c5c2e}
 .search{width:100%;padding:12px 14px;border:1px solid #e3d5bd;border-radius:12px;font-size:16px;background:#fff;margin-bottom:18px}
 .family{background:#fff;border:1px solid #eadfc8;border-radius:16px;padding:16px 18px;margin-bottom:16px;box-shadow:0 1px 4px rgba(124,92,46,.07)}
 .ftitle{display:flex;align-items:center;gap:8px;font-size:22px;font-weight:700;color:#7c5c2e;margin:0 0 10px}
-.num{font-family:Georgia,"Times New Roman",serif;font-style:italic;font-weight:600;font-size:28px;line-height:1;color:#a87f3d;flex:none;padding:0 4px 2px;border-bottom:1.5px solid #d9c08a;letter-spacing:.02em;min-width:30px;text-align:center}
+.pnum{font-size:16px;font-weight:600;color:#a87f3d;flex:none;min-width:28px;text-align:end;padding-top:2px}
 .pen{background:none;border:none;font-size:17px;cursor:pointer;padding:4px;opacity:.65}
-.name{font-size:20px;line-height:1.5;padding:3px 0;position:relative}
+.name{font-size:20px;line-height:1.5;padding:3px 0;position:relative;display:flex;gap:8px;align-items:flex-start}
 .name.sub{border-inline-start:2px solid #e8d9b8}
 .name.sub::before{content:"";position:absolute;inset-inline-start:-2px;top:50%;width:14px;border-top:2px solid #e8d9b8;border-radius:0 0 0 8px}
 .name.sub .nm::before{content:"🌿 ";font-size:14px;opacity:.75}
@@ -73,7 +73,7 @@ async function save(msg){
 function render(){
   document.getElementById('reorderBtn').textContent=reordering?'סיום סידור':'סידור משפחות בגרירה';
   if(reordering){
-    app.innerHTML=groups.map((g,i)=>`<div class="frow" data-i="${i}"><span class="grip" data-drag="${i}">⠿</span><span class="num">${i+1}</span>${esc(g.title)}<span class="cnt">${g.names.length} שמות</span></div>`).join('');
+    app.innerHTML=groups.map((g,i)=>`<div class="frow" data-i="${i}"><span class="grip" data-drag="${i}">⠿</span>${esc(g.title)}<span class="cnt">${g.names.length} שמות</span></div>`).join('');
     bindDrag(app.querySelectorAll('.frow'),groups,()=>{save('סדר המשפחות נשמר ✓');render();});
     return;
   }
@@ -83,7 +83,7 @@ function render(){
     let inner='';
     if(editing===gi){
       inner=`<input type="text" id="ftitle" value="${esc(g.title)}" style="font-size:20px;font-weight:700;margin-bottom:8px">`+
-      g.names.map((n,ni)=>`<div class="erow${n.indent?' sub':''}" data-i="${ni}" style="padding-inline-start:${Math.min(3,Math.max(0,n.indent|0))*18}px"><span class="grip" data-drag="${ni}">⠿</span><span class="indbtns"><button class="small" data-indent="${ni}" title="הזז פנימה, משפחה בתוך משפחה">←</button><button class="small" data-outdent="${ni}" title="החזר החוצה">→</button></span><div class="main">
+      g.names.map((n,ni)=>`<div class="erow${n.indent?' sub':''}" data-i="${ni}" style="padding-inline-start:${Math.min(3,Math.max(0,n.indent|0))*18}px"><span class="grip" data-drag="${ni}">⠿</span><span class="pnum">${ni+1}.</span><span class="indbtns"><button class="small" data-indent="${ni}" title="הזז פנימה, משפחה בתוך משפחה">←</button><button class="small" data-outdent="${ni}" title="החזר החוצה">→</button></span><div class="main">
         <input type="text" data-name="${ni}" value="${esc(n.text)}">
         ${n.note!==undefined&&n._noteOpen||n.note?`<input type="text" data-note="${ni}" value="${esc(n.note||'')}" placeholder="הערה, למשל רפואה שלמה" style="font-size:14px;color:#a08b6d">`:''}
         </div>
@@ -94,9 +94,9 @@ function render(){
        <button class="btn save" id="saveEdit">שמור וסיום עריכה</button>
        <button class="btn light" id="delFamily">מחיקת המשפחה</button>`;
     }else{
-      inner=names.map(({n})=>{const ind=Math.min(3,Math.max(0,n.indent|0));return `<div class="name${ind?' sub':''}" style="padding-inline-start:${ind*26}px"><span class="nm">${esc(n.text)}</span>${n.note?`<div class="note">${esc(n.note)}</div>`:''}</div>`;}).join('');
+      inner=names.map(({n,ni})=>{const ind=Math.min(3,Math.max(0,n.indent|0));return `<div class="name${ind?' sub':''}" style="padding-inline-start:${ind*26}px"><span class="pnum">${ni+1}.</span><div><span class="nm">${esc(n.text)}</span>${n.note?`<div class="note">${esc(n.note)}</div>`:''}</div></div>`;}).join('');
     }
-    return `<section class="family"><h2 class="ftitle"><button class="pen" data-edit="${gi}" title="עריכה">✏️</button><span class="num">${gi+1}</span>${esc(g.title)}</h2>${inner}</section>`;
+    return `<section class="family"><h2 class="ftitle"><button class="pen" data-edit="${gi}" title="עריכה">✏️</button>${esc(g.title)}</h2>${inner}</section>`;
   }).join('')||'<p style="text-align:center;color:#8a7a63">לא נמצא שם כזה</p>';
   app.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>{editing=editing===+b.dataset.edit?-1:+b.dataset.edit;render();});
   if(editing>=0)bindEdit();
@@ -144,11 +144,11 @@ document.getElementById('copyAll').onclick=async()=>{
   if(editing>=0)collect();
   const lines=['*שמות לתפילה*',''];
   groups.forEach((g,gi)=>{
-    lines.push(`*${gi+1}. ${g.title}*`);
-    g.names.forEach(n=>{
+    lines.push(`*${g.title}*`);
+    g.names.forEach((n,ni)=>{
       const ind=Math.min(3,Math.max(0,n.indent|0));
       const pad='    '.repeat(ind);
-      lines.push(pad+(ind?'🌿 ':'')+n.text);
+      lines.push(pad+(ind?'🌿 ':'')+(ni+1)+'. '+n.text);
       if(n.note)lines.push(pad+'   _'+n.note+'_');
     });
     lines.push('');
