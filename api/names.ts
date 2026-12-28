@@ -24,7 +24,7 @@ function cleanGroups(v: unknown): unknown[] | null {
     const names = [];
     for (const n of g.names as Record<string, unknown>[]) {
       const text = String(n?.text ?? '').trim().slice(0, 120);
-      if (text) names.push({ text, note: String(n?.note ?? '').trim().slice(0, 200) });
+      if (text) names.push({ text, note: String(n?.note ?? '').trim().slice(0, 200), indent: Math.min(3, Math.max(0, Number(n?.indent) | 0)) });
     }
     out.push({ title, names });
   }
